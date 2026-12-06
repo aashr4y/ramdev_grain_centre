@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Ramdev Grain Centre — Editorial Wholesale Stylesheet
+   Ramdev Grain Center — Editorial Wholesale Stylesheet
    Palette: Deep Maroon, Herb Green, Muted Mustard Yellow, Warm Ivory
    ========================================================================== */
 
@@ -152,7 +152,7 @@ p {
 
 .brand-name {
   font-family: var(--font-serif);
-  font-size: 1.4rem;
+  font-size: 2rem;
   font-weight: 700;
   color: var(--maroon);
   letter-spacing: -0.01em;
@@ -1115,7 +1115,7 @@ p {
 .footer-name {
   display: block;
   font-family: var(--font-serif);
-  font-size: 1.25rem;
+  font-size: 1.6rem;
   font-weight: 700;
   color: #FFFFFF;
   margin-bottom: 6px;
@@ -1208,6 +1208,101 @@ p {
   .segment-list,
   .partner-grid,
   .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Hero eyebrow (larger tagline) ---- */
+.hero .eyebrow {
+  font-size: 1.05rem;
+  letter-spacing: 0.12em;
+}
+
+/* ---- GST / FSSAI details ---- */
+.contact-ids {
+  line-height: 1.7;
+}
+
+.footer-ids {
+  font-size: 0.85rem;
+  opacity: 0.85;
+  margin-top: 6px;
+}
+
+/* ---- Shortlist quantity panel ---- */
+.shortlist-panel {
+  background-color: #2F2925;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 14px 0;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.shortlist-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 0.95rem;
+}
+
+.shortlist-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+}
+
+.shortlist-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.shortlist-row-name {
+  flex: 1;
+  font-size: 0.9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.shortlist-qty {
+  width: 130px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: #241F1C;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+}
+
+.shortlist-remove {
+  background: transparent;
+  border: none;
+  color: #D7CEC6;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.shortlist-remove:hover {
+  color: #FFFFFF;
+}
+
+@media (max-width: 760px) {
+  .brand-name {
+    font-size: 1.5rem;
+  }
+
+  .hero .eyebrow {
+    font-size: 0.9rem;
+  }
+
+  .shortlist-list {
     grid-template-columns: 1fr;
   }
 }
