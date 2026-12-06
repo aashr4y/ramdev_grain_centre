@@ -1,11 +1,11 @@
 /* ==========================================================================
-   Ramdev Grain Centre — Content Data & Interactive Logic
+   Ramdev Grain Center — Content Data & Interactive Logic
    Edit business text, founder caption, client names, or products right here.
    ========================================================================== */
 
 const SITE_DATA = {
-  phoneRaw: "919429029690",
-  phoneDisplay: "+91 94290 29690",
+  phoneRaw: "917698229690",
+  phoneDisplay: "+91 76982 29690",
 
   founder: {
     name: "Amit Oswal",
@@ -13,15 +13,16 @@ const SITE_DATA = {
   },
 
   stats: [
-    { value: "1,500+", label: "Products in Stock" },
-    { value: "100+", label: "Grocery Categories" },
+    { value: "2,500+", label: "Products in Stock" },
+    { value: "250+", label: "Grocery Categories" },
     { value: "Since 2009", label: "Serving Ahmedabad" }
   ],
 
   storyHeading: "Started in 2009. Built on everyday trust.",
   storyParagraphs: [
-    "Ramdev Grain Centre started in 2009 as a small retail grocery store in Ahmedabad. Through consistent quality and fair dealing, we grew into a reliable wholesale and HORECA supplier for hotels, restaurants, and caterers.",
-    "Today, we bring 1,500+ spices, grains, pulses, dry fruits, oils, sauces, and tinned foods under one roof—sourced from trusted vendors at honest wholesale prices."
+    "Ramdev Grain Center started in 2009 as a small retail grocery store in Ahmedabad. Through consistent quality and fair dealing, we grew into a reliable wholesale and HORECA supplier for hotels, restaurants, and caterers.",
+    "Today, we bring 2,500+ spices, grains, pulses, dry fruits, oils, sauces, and tinned foods under one roof—sourced from trusted vendors at honest wholesale prices.",
+    "<strong>300+ satisfied customers</strong> trust us for their daily kitchen supplies."
   ],
 
   whyUs: [
@@ -42,7 +43,7 @@ const SITE_DATA = {
       text: "Sourced directly from established brands, trusted mills, and long-standing industry suppliers."
     },
     {
-      title: "1,500+ Items Under One Roof",
+      title: "2,500+ Items Under One Roof",
       text: "Consolidate flour, whole spices, pulses, oils, crushes, sauces, and pantry items in a single order."
     },
     {
@@ -67,16 +68,14 @@ const SITE_DATA = {
 
   /* Replace with confirmed client names once verified */
   featuredClients: [
-    { name: "Courtyard by Marriott Ahmedabad", type: "Hotel" },
-    { name: "Hyatt Regency Ahmedabad", type: "Hotel" },
-    { name: "Taj Skyline Ahmedabad", type: "Hotel" },
-    { name: "ITC Narmada", type: "Hotel" },
-    { name: "Agashiye — The House of MG", type: "Heritage Dining" },
-    { name: "Gordhan Thal", type: "Restaurant" },
-    { name: "Vishalla", type: "Restaurant & Events" },
-    { name: "Swati Snacks", type: "Restaurant" },
-    { name: "Honest Restaurant Group", type: "Restaurant Chain" },
-    { name: "Havmor Eatery", type: "Dining & Hospitality" }
+    { name: "Taj Skyline", type: "Hotel" },
+    { name: "Fern Group", type: "Hotel Group" },
+    { name: "Sankalp Group", type: "Restaurant Group" },
+    { name: "Havmor", type: "Dining & Hospitality" },
+    { name: "HCG Hospital", type: "Hospital" },
+    { name: "Sterling Hospital", type: "Hospital" },
+    { name: "Pride Plaza", type: "Hotel" },
+    { name: "Ginger Hotel Group", type: "Hotel Group" }
   ],
 
   /* Complete Cleaned Product Catalogue (14 Categories) */
@@ -275,7 +274,8 @@ const SITE_DATA = {
             "Ultimate Basmati Rice",
             "Lal Qilla Basmati Rice",
             "Brown Rice",
-            "Aeroplane Rice"
+            "Aeroplane Rice",
+            "Poha"
           ]
         }
       ]
@@ -620,7 +620,6 @@ const SITE_DATA = {
           items: [
             "Custard Powder",
             "Limbu Phool (Citric Acid)",
-            "Poha",
             "Baking Powder",
             "Aromatic Powder",
             "Saji Phool (Tata Soda)",
@@ -641,7 +640,7 @@ const SITE_DATA = {
 
 let activeCategoryId = SITE_DATA.categories[0].id;
 let searchQuery = "";
-const selectedItems = new Set();
+const selectedItems = new Map(); // item name -> quantity text
 
 document.addEventListener("DOMContentLoaded", () => {
   renderStaticSections();
@@ -809,7 +808,7 @@ function renderCatalogue() {
   if (matchedCount === 0) {
     bodyEl.innerHTML = `
       <div class="empty-state">
-        <p>No items matched "<strong>${escapeHtml(searchQuery)}</strong>". Try a broader keyword or call <strong>${SITE_DATA.phoneDisplay}</strong> — we stock 1,500+ items.</p>
+        <p>No items matched "<strong>${escapeHtml(searchQuery)}</strong>". Try a broader keyword or call <strong>${SITE_DATA.phoneDisplay}</strong> — we stock 2,500+ items.</p>
       </div>`;
     metaEl.textContent = "0 matching items";
   } else {
@@ -826,7 +825,7 @@ function renderCatalogue() {
       if (selectedItems.has(item)) {
         selectedItems.delete(item);
       } else {
-        selectedItems.add(item);
+        selectedItems.set(item, "");
       }
       renderCatalogue();
       updateShortlistBar();
@@ -842,26 +841,78 @@ function setupSearch() {
   });
 }
 
+function formatShortlistLines() {
+  return Array.from(selectedItems.entries())
+    .map(([item, qty], i) => `${i + 1}. ${item}${qty.trim() ? " — " + qty.trim() : ""}`)
+    .join("\n");
+}
+
+function renderShortlistPanel() {
+  const listEl = document.getElementById("shortlistList");
+  listEl.innerHTML = Array.from(selectedItems.entries())
+    .map(
+      ([item, qty]) => `
+      <li class="shortlist-row">
+        <span class="shortlist-row-name">${escapeHtml(item)}</span>
+        <input
+          type="text"
+          class="shortlist-qty"
+          data-item="${escapeAttr(item)}"
+          value="${escapeAttr(qty)}"
+          placeholder="Qty e.g. 25 kg"
+          aria-label="Quantity for ${escapeAttr(item)}"
+        />
+        <button type="button" class="shortlist-remove" data-item="${escapeAttr(item)}" aria-label="Remove ${escapeAttr(item)}">&times;</button>
+      </li>`
+    )
+    .join("");
+
+  listEl.querySelectorAll(".shortlist-qty").forEach((input) => {
+    input.addEventListener("input", () => {
+      selectedItems.set(input.dataset.item, input.value);
+    });
+  });
+
+  listEl.querySelectorAll(".shortlist-remove").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectedItems.delete(btn.dataset.item);
+      renderCatalogue();
+      updateShortlistBar();
+    });
+  });
+}
+
 function setupShortlistBar() {
   const toFormBtn = document.getElementById("shortlistToFormBtn");
   const waBtn = document.getElementById("shortlistWhatsappBtn");
   const clearBtn = document.getElementById("shortlistClearBtn");
+  const qtyBtn = document.getElementById("shortlistQtyBtn");
+  const panel = document.getElementById("shortlistPanel");
+  const panelClose = document.getElementById("shortlistPanelClose");
+
+  qtyBtn.addEventListener("click", () => {
+    panel.hidden = !panel.hidden;
+    if (!panel.hidden) {
+      renderShortlistPanel();
+      const firstInput = panel.querySelector(".shortlist-qty");
+      if (firstInput) firstInput.focus();
+    }
+  });
+
+  panelClose.addEventListener("click", () => {
+    panel.hidden = true;
+  });
 
   toFormBtn.addEventListener("click", () => {
-    const listText = Array.from(selectedItems)
-      .map((item, i) => `${i + 1}. ${item}`)
-      .join("\n");
     const textarea = document.getElementById("buyerItems");
-    textarea.value = `Wholesale inquiry for:\n${listText}`;
+    textarea.value = `Wholesale inquiry for:\n${formatShortlistLines()}`;
+    panel.hidden = true;
     document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
     textarea.focus();
   });
 
   waBtn.addEventListener("click", () => {
-    const itemsList = Array.from(selectedItems)
-      .map((item, i) => `${i + 1}. ${item}`)
-      .join("\n");
-    const message = `Hello Ramdev Grain Centre, please share wholesale rates for the following items:\n\n${itemsList}`;
+    const message = `Hello Ramdev Grain Center, please share wholesale rates for the following items:\n\n${formatShortlistLines()}`;
     window.open(
       `https://wa.me/${SITE_DATA.phoneRaw}?text=${encodeURIComponent(message)}`,
       "_blank",
@@ -871,6 +922,7 @@ function setupShortlistBar() {
 
   clearBtn.addEventListener("click", () => {
     selectedItems.clear();
+    panel.hidden = true;
     renderCatalogue();
     updateShortlistBar();
   });
@@ -878,12 +930,14 @@ function setupShortlistBar() {
 
 function updateShortlistBar() {
   const bar = document.getElementById("shortlistBar");
+  const panel = document.getElementById("shortlistPanel");
   const countEl = document.getElementById("shortlistCount");
   const previewEl = document.getElementById("shortlistPreview");
-  const items = Array.from(selectedItems);
+  const items = Array.from(selectedItems.keys());
 
   if (items.length === 0) {
     bar.hidden = true;
+    panel.hidden = true;
     document.body.style.paddingBottom = "0";
     return;
   }
@@ -893,6 +947,8 @@ function updateShortlistBar() {
   countEl.textContent = `${items.length} item${items.length > 1 ? "s" : ""} selected`;
   previewEl.textContent =
     items.slice(0, 3).join(", ") + (items.length > 3 ? ` +${items.length - 3} more` : "");
+
+  if (!panel.hidden) renderShortlistPanel();
 }
 
 function setupNavigation() {
@@ -931,7 +987,7 @@ function setupInquiryForm() {
     }
 
     return (
-      `Hello Ramdev Grain Centre,\n` +
+      `Hello Ramdev Grain Center,\n` +
       `Name: ${name}\n` +
       `Business: ${business} (${type})\n` +
       `Phone: ${phone}\n\n` +
@@ -944,7 +1000,7 @@ function setupInquiryForm() {
     const message = buildMessage();
     if (!message) return;
 
-    feedback.textContent = "Opening WhatsApp with your inquiry for +91 94290 29690...";
+    feedback.textContent = "Opening WhatsApp with your inquiry for +91 76982 29690...";
     feedback.className = "form-feedback success";
 
     window.open(
@@ -960,10 +1016,10 @@ function setupInquiryForm() {
 
     try {
       await navigator.clipboard.writeText(message);
-      feedback.textContent = "Inquiry copied. You can now paste it or call +91 94290 29690.";
+      feedback.textContent = "Inquiry copied. You can now paste it or call +91 76982 29690.";
       feedback.className = "form-feedback success";
     } catch {
-      feedback.textContent = "Please call +91 94290 29690 directly to share your requirement.";
+      feedback.textContent = "Please call +91 76982 29690 directly to share your requirement.";
       feedback.className = "form-feedback success";
     }
   });
